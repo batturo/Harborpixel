@@ -1,14 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#14213a">
-  <!-- pixel sail -->
-  <rect x="15" y="3" width="4" height="4"/>
-  <rect x="15" y="8" width="4" height="4"/>
-  <rect x="20" y="8" width="4" height="4"/>
-  <rect x="15" y="13" width="4" height="4"/>
-  <rect x="20" y="13" width="4" height="4"/>
-  <rect x="25" y="13" width="4" height="4"/>
-  <rect x="10" y="13" width="4" height="4"/>
-  <!-- hull -->
-  <path d="M3 19h26l-4 6H7z"/>
-  <!-- water -->
-  <rect x="3" y="27" width="26" height="2" rx="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- breakwater, seen from above like a chart; the harbor mouth opens at the top right -->
+  <path fill="#14213a" d="M0 0h12v4H4v16h16V8h4v16H0z"/>
+  <!-- the pixel, moored inside -->
+  <rect x="10" y="10" width="4" height="4" fill="#c2410c"/>
 </svg>

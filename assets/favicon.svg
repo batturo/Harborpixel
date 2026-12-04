@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <style>.w{fill:#14213a}.p{fill:#c2410c}@media (prefers-color-scheme:dark){.w{fill:#f6f3ec}.p{fill:#f26b2a}}</style>
+  <path class="w" d="M0 0h12v4H4v16h16V8h4v16H0z"/>
+  <rect class="p" x="10" y="10" width="4" height="4"/>
+</svg>
