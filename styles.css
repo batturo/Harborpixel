@@ -254,6 +254,8 @@ details p { color: var(--ink-2); padding-bottom: 20px; max-width: 40rem; }
 .check { display: flex !important; align-items: flex-start; gap: 12px !important; font-size: .875rem !important; }
 .check input { margin: 4px 0 0; accent-color: var(--ink); width: 16px; height: 16px; flex: none; }
 .check a { color: var(--ink); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.btn:disabled { opacity: .6; cursor: progress; }
 .form__status { min-height: 1.4em; font-size: .875rem; color: var(--ink-2); }
 .form__status.err { color: #dc2626; }
 

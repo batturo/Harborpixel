@@ -76,8 +76,8 @@
   if ($('#roiForm')) { $$('#roiForm input').forEach(i => i.addEventListener('input', calc)); calc(); }
 
   // Contact form
-  // Set FORM_ENDPOINT to a Formspree / Basin / Getform URL to receive submissions directly.
-  // While it is empty, the form opens the visitor's email app with the message filled in.
+  // FORM_ENDPOINT is the Formspree form URL (https://formspree.io/f/<id>); submissions go to the
+  // email on that Formspree form. While it is empty, the form opens the visitor's email app instead.
   const FORM_ENDPOINT = '';
   const form = $('#contactForm'), status = $('#formStatus');
   if (form) form.addEventListener('submit', async e => {
@@ -92,12 +92,17 @@
 
     const data = Object.fromEntries(new FormData(form));
     if (FORM_ENDPOINT) {
+      const btn = form.querySelector('button[type="submit"]');
+      const payload = new FormData(form);
+      payload.set('_subject', `New enquiry: ${data.service} from ${data.name}`);
       status.textContent = 'Sending…';
+      btn.disabled = true;
       try {
-        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: payload });
         if (!res.ok) throw new Error();
-        form.reset(); status.textContent = 'Thanks. We\'ll reply within one business day.';
-      } catch { status.textContent = 'Something went wrong. Please email hello@pixelharbor.ca'; status.classList.add('err'); }
+        form.reset(); status.textContent = 'Thanks. We\'ll reply within one business day';
+      } catch { status.textContent = 'Something went wrong. Please try again in a moment'; status.classList.add('err'); }
+      btn.disabled = false;
     } else {
       const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || '-'}\nInterested in: ${data.service}\n\n${data.message}`;
       location.href = `mailto:hello@pixelharbor.ca?subject=${encodeURIComponent('New enquiry: ' + data.service)}&body=${encodeURIComponent(body)}`;
