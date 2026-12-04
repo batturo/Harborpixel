@@ -1,7 +1,6 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Year
   const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
@@ -23,17 +22,6 @@
     addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
   }
 
-  // Reveal on scroll
-  const reveals = $$('.reveal');
-  if ('IntersectionObserver' in window && !reduceMotion) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    reveals.forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io.observe(el); });
-  } else {
-    reveals.forEach(el => el.classList.add('in'));
-  }
-
   // Pre-select service in contact form from CTA links
   const select = $('#serviceSelect');
   $$('[data-service]').forEach(a => a.addEventListener('click', () => {
@@ -46,7 +34,7 @@
   const cases = [
     { t: 'Real estate', d: 'Agents and brokerages lose deals when leads wait hours for a reply. We make sure every enquiry gets an instant, personal response.',
       l: ['Listing site with AI property search and chat', 'Instant SMS and email follow-up on every lead', 'Automated showing booking and reminders', 'CRM that updates itself after every call'] },
-    { t: 'Clinics & wellness', d: 'Front desks are overloaded with calls, bookings and forms. AI handles the routine so staff can focus on patients.',
+    { t: 'Clinics and wellness', d: 'Front desks are overloaded with calls, bookings and forms. AI handles the routine so staff can focus on patients.',
       l: ['24/7 AI receptionist for booking and FAQs', 'Digital intake forms that fill your system', 'No-show reduction with smart reminders', 'Review requests after each visit'] },
     { t: 'Home services', d: 'Contractors and trades win the job by quoting first. We help you respond faster than anyone else in your area.',
       l: ['Local SEO website with instant quote forms', 'Missed-call text-back and AI call answering', 'Automated quotes, invoices and follow-ups', 'Google review and referral campaigns'] },
@@ -61,7 +49,7 @@
     $('#uc-title').textContent = c.t;
     $('#uc-desc').textContent = c.d;
     $('#uc-list').innerHTML = c.l.map(x => `<li>${x}</li>`).join('');
-    tabs.forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
     panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
   };
   tabs.forEach((b, i) => {
@@ -100,7 +88,7 @@
       f.classList.toggle('invalid', bad); if (bad) ok = false;
     });
     status.classList.remove('err');
-    if (!ok) { status.textContent = 'Please fill in the highlighted fields.'; status.classList.add('err'); return; }
+    if (!ok) { status.textContent = 'Please fill in the highlighted fields'; status.classList.add('err'); return; }
 
     const data = Object.fromEntries(new FormData(form));
     if (FORM_ENDPOINT) {
@@ -108,45 +96,13 @@
       try {
         const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
         if (!res.ok) throw new Error();
-        form.reset(); status.textContent = 'Thanks! We\'ll be in touch within one business day.';
-      } catch { status.textContent = 'Something went wrong. Please email hello@pixelharbor.ca.'; status.classList.add('err'); }
+        form.reset(); status.textContent = 'Thanks. We\'ll reply within one business day.';
+      } catch { status.textContent = 'Something went wrong. Please email hello@pixelharbor.ca'; status.classList.add('err'); }
     } else {
       const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || '-'}\nInterested in: ${data.service}\n\n${data.message}`;
       location.href = `mailto:hello@pixelharbor.ca?subject=${encodeURIComponent('New enquiry: ' + data.service)}&body=${encodeURIComponent(body)}`;
-      status.textContent = 'Opening your email app… If nothing happens, email hello@pixelharbor.ca.';
+      status.textContent = 'Opening your email app. If nothing happens, email hello@pixelharbor.ca';
     }
   });
 
-  // Hero pixel field
-  const cv = $('#pixels');
-  if (cv && cv.getContext) {
-    const ctx = cv.getContext('2d');
-    let w, h, cells, dpr, mouse = { x: -999, y: -999 };
-    const S = 26;
-    const resize = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      w = cv.clientWidth; h = cv.clientHeight;
-      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cells = [];
-      for (let x = 0; x < w; x += S) for (let y = 0; y < h; y += S)
-        cells.push({ x, y, a: Math.random() * .08, t: Math.random() * Math.PI * 2, c: Math.random() > .5 ? '46,230,197' : '122,168,255', s: .3 + Math.random() * .7 });
-    };
-    const draw = time => {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of cells) {
-        const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
-        const glow = d < 160 ? (1 - d / 160) * .5 : 0;
-        const tw = reduceMotion ? 0 : (Math.sin(time / 1400 * p.s + p.t) + 1) * .05;
-        const a = p.a + tw + glow;
-        if (a < .02) continue;
-        ctx.fillStyle = `rgba(${p.c},${a})`;
-        ctx.fillRect(p.x + 4, p.y + 4, S - 8, S - 8);
-      }
-      if (!reduceMotion) requestAnimationFrame(draw);
-    };
-    resize(); addEventListener('resize', resize);
-    cv.parentElement.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
-    cv.parentElement.addEventListener('pointerleave', () => mouse = { x: -999, y: -999 });
-    requestAnimationFrame(draw);
-  }
 })();
