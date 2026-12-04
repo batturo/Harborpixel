@@ -2,7 +2,7 @@
 
 Marketing website for **PixelHarbor** — AI websites & apps, lead generation and automation for Canadian companies.
 
-Live at **https://www.pixelharbor.ca** (GitHub Pages).
+Live at **https://www.harborpixel.ca** (GitHub Pages, domain at GoDaddy).
 
 ## Stack
 Plain HTML, CSS and JavaScript. No build step.
@@ -23,9 +23,9 @@ Then open http://localhost:8080.
 
 ## Contact form
 By default the form opens the visitor's email app addressed to `hello@pixelharbor.ca`.
-To receive submissions directly, create a form at Formspree (or similar) and paste its URL into `FORM_ENDPOINT` in `script.js`.
+To receive submissions directly, paste a Formspree form URL into `FORM_ENDPOINT` in `script.js`.
 
-## DNS for pixelharbor.ca
+## DNS for harborpixel.ca (GoDaddy)
 At your domain registrar add:
 
 | Type | Host | Value |
@@ -34,6 +34,6 @@ At your domain registrar add:
 | A | @ | 185.199.109.153 |
 | A | @ | 185.199.110.153 |
 | A | @ | 185.199.111.153 |
-| CNAME | www | `<your-github-username>.github.io` |
+| CNAME | www | `batturo.github.io` |
 
-Then in the repo: **Settings → Pages → Custom domain** = `www.pixelharbor.ca`, and tick **Enforce HTTPS** once the certificate is issued.
+The repo's **Settings → Pages** has the custom domain `www.harborpixel.ca` with **Enforce HTTPS** on.
