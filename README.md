@@ -1,6 +1,6 @@
-# PixelHarbor
+# HarborPixel
 
-Marketing website for **PixelHarbor** — AI websites & apps, lead generation and automation for Canadian companies.
+Marketing website for **HarborPixel** — AI websites & apps, lead generation and automation for Canadian companies.
 
 Live at **https://www.harborpixel.ca** (GitHub Pages, domain at GoDaddy).
 
