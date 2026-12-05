@@ -22,7 +22,7 @@ python3 -m http.server 8080
 Then open http://localhost:8080.
 
 ## Contact form
-By default the form opens the visitor's email app addressed to `hello@harborpixel.ca`.
+By default the form opens the visitor's email app addressed to `info@harborpixel.ca`.
 To receive submissions directly, paste a Formspree form URL into `FORM_ENDPOINT` in `script.js`.
 
 ## DNS for harborpixel.ca (GoDaddy)

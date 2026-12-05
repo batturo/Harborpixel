@@ -105,8 +105,8 @@
       btn.disabled = false;
     } else {
       const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || '-'}\nInterested in: ${data.service}\n\n${data.message}`;
-      location.href = `mailto:hello@harborpixel.ca?subject=${encodeURIComponent('New enquiry: ' + data.service)}&body=${encodeURIComponent(body)}`;
-      status.textContent = 'Opening your email app. If nothing happens, email hello@harborpixel.ca';
+      location.href = `mailto:info@harborpixel.ca?subject=${encodeURIComponent('New enquiry: ' + data.service)}&body=${encodeURIComponent(body)}`;
+      status.textContent = 'Opening your email app. If nothing happens, email info@harborpixel.ca';
     }
   });
 
