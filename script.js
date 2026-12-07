@@ -75,6 +75,50 @@
   };
   if ($('#roiForm')) { $$('#roiForm input').forEach(i => i.addEventListener('input', calc)); calc(); }
 
+  // Call slots: three upcoming weekday times in Atlantic time (where HarborPixel is), also shown
+  // in the visitor's own time when it differs. Each request is confirmed by email with a Zoom link.
+  const TZ = 'America/Moncton';
+  const HOURS = [10, 14, 11]; // 10:00, 14:00, 11:00 Atlantic, one slot per day
+  const CLOSED = ['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-31', '2027-01-01', '2027-02-15', '2027-03-26',
+    '2027-05-24', '2027-07-01', '2027-08-02', '2027-09-06', '2027-10-11', '2027-11-11', '2027-12-24', '2027-12-27'];
+  const parts = (d, tz) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    .formatToParts(d).filter(p => p.type !== 'literal').map(p => [p.type, +p.value]));
+  const atZone = (y, m, d, h) => { // the moment it is y-m-d h:00 in TZ
+    const guess = Date.UTC(y, m - 1, d, h);
+    const w = parts(new Date(guess), TZ);
+    return new Date(guess - (Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute) - guess));
+  };
+  const slotList = $('#slotList');
+  if (slotList) {
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const now = new Date(), t = parts(now, TZ);
+    const fmtDay = d => d.toLocaleDateString('en-CA', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
+    const fmtTime = (d, tz) => d.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
+    const slots = [];
+    let day = Date.UTC(t.year, t.month - 1, t.day);
+    while (slots.length < 3) {
+      day += 864e5; // from tomorrow on, so there is time to confirm
+      const c = new Date(day), dow = c.getUTCDay(), iso = c.toISOString().slice(0, 10);
+      if (dow === 0 || dow === 6 || CLOSED.includes(iso)) continue;
+      const at = atZone(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate(), HOURS[slots.length]);
+      if (at - now >= 16 * 36e5) slots.push(at);
+    }
+    slotList.innerHTML = slots.map(d => {
+      const local = fmtTime(d, here), atl = fmtTime(d, TZ);
+      const sameDay = d.toLocaleDateString('en-CA', { timeZone: here }) === d.toLocaleDateString('en-CA', { timeZone: TZ });
+      const note = local === atl && sameDay ? '' : `<span class="slot__local">${local} your time</span>`;
+      return `<label class="slot"><input type="radio" name="slot" value="${fmtDay(d)}, ${atl} Atlantic (${d.toISOString()})">` +
+        `<span class="slot__box"><span class="slot__day">${fmtDay(d)}</span><span class="slot__time">${atl}</span>${note}</span></label>`;
+    }).join('');
+    const suggest = $('#slotSuggest');
+    $$('input[name="slot"]').forEach(r => r.addEventListener('change', () => {
+      suggest.hidden = !$('#slotOther').checked;
+      $('#slots').classList.remove('invalid');
+      if (!suggest.hidden) suggest.querySelector('input').focus();
+    }));
+  }
+
   // Contact form
   // FORM_ENDPOINT is the Formspree form URL (https://formspree.io/f/<id>); submissions go to the
   // email on that Formspree form. While it is empty, the form opens the visitor's email app instead.
@@ -87,25 +131,29 @@
       const bad = f.type === 'checkbox' ? !f.checked : !f.value.trim() || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value));
       f.classList.toggle('invalid', bad); if (bad) ok = false;
     });
+    if (slotList && !form.querySelector('input[name="slot"]:checked')) { $('#slots').classList.add('invalid'); ok = false; }
     status.classList.remove('err');
-    if (!ok) { status.textContent = 'Please fill in the highlighted fields'; status.classList.add('err'); return; }
+    if (!ok) { status.textContent = 'Please fill in the highlighted fields and pick a time'; status.classList.add('err'); return; }
 
     const data = Object.fromEntries(new FormData(form));
+    const when = !data.slot ? '-' : data.slot === 'other' ? `None of the offered times. Suggested: ${data.suggested_time || '-'}` : data.slot;
+    const short = data.slot === 'other' ? 'new time suggested' : (data.slot || '').replace(/ \(.*\)$/, '');
     if (FORM_ENDPOINT) {
       const btn = form.querySelector('button[type="submit"]');
       const payload = new FormData(form);
-      payload.set('_subject', `New enquiry: ${data.service} from ${data.name}`);
+      payload.set('_subject', `Strategy call request: ${short} from ${data.name}`);
+      payload.set('preferred_time', when);
       status.textContent = 'Sending…';
       btn.disabled = true;
       try {
         const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: payload });
         if (!res.ok) throw new Error();
-        form.reset(); status.textContent = 'Thanks. We\'ll reply within one business day';
+        form.reset(); $('#slotSuggest').hidden = true; status.textContent = 'Thanks. We\'ll confirm your time by email with a Zoom link';
       } catch { status.textContent = 'Something went wrong. Please try again in a moment'; status.classList.add('err'); }
       btn.disabled = false;
     } else {
-      const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || '-'}\nInterested in: ${data.service}\n\n${data.message}`;
-      location.href = `mailto:info@harborpixel.ca?subject=${encodeURIComponent('New enquiry: ' + data.service)}&body=${encodeURIComponent(body)}`;
+      const body = `Preferred time: ${when}\nName: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || '-'}\nInterested in: ${data.service}\n\n${data.message}`;
+      location.href = `mailto:info@harborpixel.ca?subject=${encodeURIComponent('Strategy call request: ' + short)}&body=${encodeURIComponent(body)}`;
       status.textContent = 'Opening your email app. If nothing happens, email info@harborpixel.ca';
     }
   });
