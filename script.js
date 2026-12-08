@@ -120,9 +120,10 @@
   }
 
   // Contact form
-  // FORM_ENDPOINT is the Formspree form URL (https://formspree.io/f/<id>); submissions go to the
-  // email on that Formspree form. While it is empty, the form opens the visitor's email app instead.
-  const FORM_ENDPOINT = '';
+  // Submissions are sent by FormSubmit (formsubmit.co) to info@harborpixel.ca.
+  // The first submission triggers a one-time activation email to that inbox; click its link once.
+  // Clear FORM_ENDPOINT to fall back to opening the visitor's email app.
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/info@harborpixel.ca';
   const form = $('#contactForm'), status = $('#formStatus');
   if (form) form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -143,11 +144,17 @@
       const payload = new FormData(form);
       payload.set('_subject', `Strategy call request: ${short} from ${data.name}`);
       payload.set('preferred_time', when);
+      payload.set('_honey', payload.get('_gotcha') || '');
+      payload.delete('_gotcha');
+      payload.delete('slot');
+      payload.set('_template', 'table');
+      payload.set('_captcha', 'false');
       status.textContent = 'Sending…';
       btn.disabled = true;
       try {
         const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: payload });
-        if (!res.ok) throw new Error();
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || String(out.success) === 'false') throw new Error();
         form.reset(); $('#slotSuggest').hidden = true; status.textContent = 'Thanks. We\'ll confirm your time by email with a Zoom link';
       } catch { status.textContent = 'Something went wrong. Please try again in a moment'; status.classList.add('err'); }
       btn.disabled = false;
