@@ -84,6 +84,8 @@ p { margin: 0; }
 .nav__inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 1.0625rem; letter-spacing: -.01em; }
 .nav__links { display: flex; align-items: center; gap: 32px; }
+.nav__phone { margin-left: auto; margin-right: 32px; font-size: .875rem; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.nav__phone:hover { color: var(--ink); }
 .nav__links a:not(.btn) { text-decoration: none; color: var(--ink-2); font-size: .9375rem; transition: color var(--fast) var(--ease); }
 .nav__links a:not(.btn):hover { color: var(--ink); }
 .nav__toggle { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; position: relative; margin-right: -12px; }
@@ -98,14 +100,25 @@ p { margin: 0; }
 .hero__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 64px; align-items: center; }
 .lead { font-size: 1.1875rem; line-height: 1.55; color: var(--ink-2); max-width: 34rem; margin: 24px 0 40px; }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero__note { margin-top: 24px; font-family: var(--mono); font-size: .8125rem; color: var(--ink-3); }
 
 /* Hero moment: a chart with one lead's route */
-.chart { position: relative; margin: 0; border-radius: var(--r-panel); overflow: hidden; aspect-ratio: 56 / 52; border: 1px solid var(--line); }
+/* 3D: the chart lies on a table, the route card floats above it; --px/--py (-1..1) come from the pointer */
+.chart { position: relative; margin: 0; aspect-ratio: 56 / 52; perspective: 1400px; --px: 0; --py: 0; }
+.chart__plane {
+  position: absolute; inset: 4% 0 6%; border-radius: var(--r-panel); overflow: hidden; border: 1px solid var(--line);
+  transform: rotateX(calc(26deg - var(--py) * 5deg)) rotateZ(calc(-5deg + var(--px) * 3deg));
+  transform-origin: 50% 60%;
+  box-shadow: 0 1px 0 #c3d3da, 0 2px 0 #b5c7cf, 0 3px 0 #a9bcc5, 0 40px 60px -24px rgba(20, 33, 58, .35);
+  transition: transform 500ms var(--ease);
+}
 .chart__map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .log {
   position: absolute; left: 12%; right: 8%; bottom: 8%;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
-  box-shadow: 0 12px 32px rgba(20, 33, 58, .12), 0 1px 2px rgba(20, 33, 58, .06);
+  box-shadow: 0 28px 48px -16px rgba(20, 33, 58, .3), 0 1px 2px rgba(20, 33, 58, .06);
+  transform: translate(calc(var(--px) * -12px), calc(var(--py) * -8px));
+  transition: transform 500ms var(--ease);
 }
 .log__head, .log__foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; font-size: .875rem; }
 .log__head { border-bottom: 1px solid var(--line); font-weight: 500; }
@@ -210,6 +223,9 @@ input[type="range"] { width: 100%; accent-color: var(--ink); height: 4px; margin
 .plan { display: flex; flex-direction: column; gap: 8px; }
 .plan .ticks { flex: 1; margin: 16px 0 32px; }
 .plan__for { color: var(--ink-2); font-size: .9375rem; }
+.plan__price { font-size: 2.25rem; font-weight: 500; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 4px 0 8px; }
+.plan__price span { font-size: .9375rem; font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
+.plan--featured .plan__price span { color: rgba(246, 243, 236, .74); }
 .plan__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .plan--featured { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .plan--featured .plan__for, .plan--featured .ticks li { color: rgba(246, 243, 236, .74); }
@@ -308,6 +324,7 @@ details p { color: var(--ink-2); padding-bottom: 20px; max-width: 40rem; }
 }
 @media (max-width: 860px) {
   .nav__toggle { display: block; }
+  .nav__phone { margin-right: 16px; }
   .nav__links {
     position: fixed; top: 64px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0;
     background: var(--paper); border-bottom: 1px solid var(--line); padding: 8px 16px 20px;
