@@ -49,6 +49,11 @@
 
     const data = Object.fromEntries(new FormData(form));
     const subject = `Mock-up request: ${data.business}`;
+    const viaEmail = () => {
+      const body = `Name: ${data.name}\nBusiness: ${data.business}\nWebsite or Facebook: ${data.link}\nEmail or phone: ${data.contact}`;
+      location.href = `mailto:info@harborpixel.ca?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      status.textContent = 'Opening your email app to send your request. If nothing happens, email info@harborpixel.ca or call 416-602-0478';
+    };
     if (FORM_ENDPOINT) {
       const btn = form.querySelector('button[type="submit"]');
       const payload = new FormData(form);
@@ -60,17 +65,14 @@
       status.textContent = 'Sending…';
       btn.disabled = true;
       try {
-        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: payload });
+        // FormSubmit sometimes hangs for a minute or more; after 10 s we hand over to the visitor's email app
+        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: payload, signal: AbortSignal.timeout(10000) });
         const out = await res.json().catch(() => ({}));
         if (!res.ok || String(out.success) === 'false') throw new Error();
         form.reset(); status.textContent = 'Thanks. Your free mock-up is on its way within 48 hours';
-      } catch { status.textContent = 'Something went wrong. Please try again, or call 416-602-0478'; status.classList.add('err'); }
+      } catch { viaEmail(); }
       btn.disabled = false;
-    } else {
-      const body = `Name: ${data.name}\nBusiness: ${data.business}\nWebsite or Facebook: ${data.link}\nEmail or phone: ${data.contact}`;
-      location.href = `mailto:info@harborpixel.ca?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      status.textContent = 'Opening your email app. If nothing happens, email info@harborpixel.ca';
-    }
+    } else viaEmail();
   });
 
 })();
